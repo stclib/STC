@@ -55,3 +55,39 @@ TEST(hashmap, mapdemo3)
 
     c_drop(Strmap, &map, &res1, &res2);
 }
+
+#define T DefaultBodyMap, int, int
+#define i_header
+#include <stc/hashmap.h>
+
+#define T DefaultBodyMap, int, int
+#define i_body
+#include <stc/hashmap.h>
+
+#define T CustomBodyMap, int, int
+#define i_header
+#define i_max_load_factor 0.5f
+#include <stc/hashmap.h>
+
+#define T CustomBodyMap, int, int
+#define i_body
+#define i_max_load_factor 0.5f
+#include <stc/hashmap.h>
+
+TEST(hashmap, body_load_factor)
+{
+    DefaultBodyMap def = {0};
+    CustomBodyMap custom = {0};
+    EXPECT_TRUE(DefaultBodyMap_reserve(&def, 16));
+    EXPECT_TRUE(CustomBodyMap_reserve(&custom, 16));
+    EXPECT_FLOAT_EQ(0.80f, DefaultBodyMap_max_load_factor(&def));
+    EXPECT_FLOAT_EQ(0.5f, CustomBodyMap_max_load_factor(&custom));
+    EXPECT_EQ((isize_t)((float)def.bucket_count * 0.80f), DefaultBodyMap_capacity(&def));
+    EXPECT_EQ((isize_t)((float)custom.bucket_count * 0.5f), CustomBodyMap_capacity(&custom));
+    EXPECT_TRUE(DefaultBodyMap_insert(&def, 1, 2).inserted);
+    EXPECT_TRUE(CustomBodyMap_insert(&custom, 1, 2).inserted);
+    EXPECT_EQ(2, *DefaultBodyMap_at(&def, 1));
+    EXPECT_EQ(2, *CustomBodyMap_at(&custom, 1));
+    DefaultBodyMap_drop(&def);
+    CustomBodyMap_drop(&custom);
+}
