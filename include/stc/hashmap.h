@@ -73,6 +73,10 @@ struct hmap_meta { uint16_t hashx:6, dist:10; }; // dist: 0=empty, 1=PSL 0, 2=PS
 #define _i_hasher
 #include "priv/template.h"
 
+#ifndef i_max_load_factor
+  #define i_max_load_factor 0.80f
+#endif
+
 #ifndef i_body
 #ifndef i_declared
   _c_DEFTYPES(_declare_htable, Self, _i_MAP_ONLY, _i_SET_ONLY, i_key, i_val, _i_aux_def);
@@ -109,10 +113,6 @@ STC_INLINE bool         _c_MEMB(_contains)(const Self* self, _m_keyraw rkey)
                             { return self->size && _c_MEMB(_bucket_lookup_)(self, &rkey).ref; }
 STC_INLINE void         _c_MEMB(_shrink_to_fit)(Self* self)
                             { _c_MEMB(_reserve)(self, c_NPOS); }
-
-#ifndef i_max_load_factor
-  #define i_max_load_factor 0.80f
-#endif
 
 STC_INLINE _m_result
 _c_MEMB(_insert_entry_)(Self* self, _m_keyraw rkey) {
