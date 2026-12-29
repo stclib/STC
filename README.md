@@ -729,25 +729,28 @@ the **emplace** functions are ***not*** available (or needed), as it can easier 
 Strings are the most commonly used non-trivial data type. STC containers have proper pre-defined
 definitions for cstr container elements, so they are fail-safe to use both with the **emplace**
 and non-emplace methods:
-```c++
+```c
+#define i_implement
 #include <stc/cstr.h>
 
 #define i_pro_key cstr  // use i_pro_key for "pro" types like cstr, arc, box
 #include <stc/vec.h>   // vector of string (cstr)
-...
-vec_cstr vec = {0};
-cstr s = cstr_lit("a string literal");
-const char* hello = "Hello";
 
-vec_cstr_push(&vec, cstr_from(hello);    // make a cstr from const char* and move it onto vec
-vec_cstr_push(&vec, cstr_clone(s));      // make a cstr clone and move it onto vec
+int main(void) {
+    vec_cstr vec = {0};
+    cstr s = cstr_lit("a string literal");
+    const char* hello = "Hello";
 
-vec_cstr_emplace(&vec, "Yay, literal");  // internally make a cstr from const char*
-vec_cstr_emplace(&vec, cstr_clone(s));   // <-- COMPILE ERROR: expects const char*
-vec_cstr_emplace(&vec, cstr_str(&s));    // Ok: const char* input type.
+    vec_cstr_push(&vec, cstr_from(hello));   // make a cstr from const char* and move it onto vec
+    vec_cstr_push(&vec, cstr_clone(s));      // make a cstr clone and move it onto vec
 
-cstr_drop(&s)
-vec_cstr_drop(&vec);
+    vec_cstr_emplace(&vec, "Yay, literal");  // internally make a cstr from const char*
+    // vec_cstr_emplace(&vec, cstr_clone(s)); // COMPILE ERROR: expects const char*
+    vec_cstr_emplace(&vec, cstr_str(&s));    // Ok: const char* input type.
+
+    cstr_drop(&s);
+    vec_cstr_drop(&vec);
+}
 ```
 This is made possible because the type configuration may be given an optional
 conversion/"rawvalue"-type as template parameter, along with a back and forth conversion
